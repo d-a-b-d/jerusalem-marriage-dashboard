@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jerusalem Marriage Register, 1905–1910: data preparation and analysis</title>
+<meta name="claude:search" content="Interactive data project on 3,267 Ottoman-era Jerusalem marriage contracts (1905–1910). Filter by year and community to see bride ages, age gaps, dowries and neighborhoods; review a data-quality audit, a controlled-vocabulary table of cleaned spellings, validation checks, and a searchable record browser. Looks like an archival data report or digital humanities portfolio dashboard.">
+<style>
+:root{color-scheme:light dark;--bg:#f7f5f0;--s:#fff;--t:#1b1b1b;--t2:#625f58;--grid:#e4e0d6;--c1:#257de0;--c2:#f47230;--ok:#0a7a1f;--warn:#a86400;--fix:#4a35b8;--chip:#eeeae0}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--s:#1a1a1a;--t:#efefef;--t2:#a2a09a;--grid:#2d2d2d;--c1:#338ced;--c2:#e76624;--ok:#3fcf5a;--warn:#e8a33a;--fix:#a99bf2;--chip:#262626}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:-.01em}
+a{color:var(--c1)}
+</style></head><body>
+<style>
+.nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--grid)}
+.nav .wrap{display:flex;gap:18px;align-items:center;height:46px;overflow-x:auto;white-space:nowrap;font-size:13px}
+.nav b{font-family:Georgia,serif;margin-right:auto}.nav a{color:var(--t2);text-decoration:none}.nav a:hover{color:var(--t)}
+.hero{padding:44px 0 26px}.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:0 0 12px;max-width:20ch}
+.hero p{font-size:17px;color:var(--t2);max-width:62ch;margin:0 0 22px}
+.hero p.src{font-size:13.5px;max-width:78ch;margin:-8px 0 20px}.pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:0 0 6px}
+.step{background:var(--s);border:1px solid var(--grid);border-radius:10px;padding:10px 14px;flex:1 1 150px}
+.step b{display:block;font-size:22px;font-family:Georgia,serif}.step span{font-size:12.5px;color:var(--t2)}
+</style>
+<nav class="nav"><div class="wrap"><b>Jerusalem Marriage Register</b><a href="#insights">Insights</a><a href="#quality">Data quality</a><a href="#vocab">Vocabulary</a><a href="#method">Method</a><a href="#records">Records</a></div></nav>
+<header class="hero"><div class="wrap">
+<h1>From raw register rows to a clean, explorable dataset</h1>
+<p>3,267 marriage contracts from Ottoman Jerusalem, 1905–1910. This is an independent audit and analysis of a published scholarly dataset: it standardizes the 25-column CSV, tests it against validation rules, and turns it into findings anyone can filter and check.</p><p class="src"><b>Source:</b> İbrahim Enes Nizipli̇oğlu, <i>Jerusalem Marriage Dataset (1905–1910)</i>, Zenodo, v1, 2026. <a href="https://doi.org/10.5281/zenodo.22693605">doi:10.5281/zenodo.22693605</a> · licensed CC BY 4.0. The dataset was transcribed by its author from Nüfus Book 167; this page is not affiliated with the author, and all analysis and cleaning shown here is separate from the original.</p>
+<div class="pipe" id="pipe"></div>
+</div></header>
+<style>
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:10px 0 0}
+.sk{background:var(--s);border:1px solid var(--grid);border-radius:10px;padding:14px 16px}.sk h3{font-size:15px;margin:0 0 4px}.sk p{margin:0;color:var(--t2);font-size:13.5px}
+</style>
+<div class="wrap"><div class="skills">
+<div class="sk"><h3>Metadata standards</h3><p><span id="sk1"></span> raw spellings of community, currency and marriage type mapped to controlled vocabularies.</p></div>
+<div class="sk"><h3>Quality assessment</h3><p>Twelve validation checks run on every record; 108 rows flagged for human review, not silently dropped.</p></div>
+<div class="sk"><h3>Large-scale preparation</h3><p>Repaired 222 decimal-comma amounts and two spreadsheet errors; consistent IDs across 3,267 rows.</p></div>
+<div class="sk"><h3>Documentation and reporting</h3><p>Written processing rules, limitations and recommendations for improving the source data.</p></div>
+</div></div>
+
+<style>
+section.blk{padding:44px 0 6px}section.blk>.wrap>h2{font-size:28px;margin:0 0 4px}.lede{color:var(--t2);margin:0 0 18px;max-width:68ch}
+.filters{position:sticky;top:46px;z-index:9;background:var(--bg);border-bottom:1px solid var(--grid);padding:10px 0;margin-bottom:16px}
+.filters .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:13px}
+.fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.fg>span{color:var(--t2);margin-right:2px}
+button.chip{font:inherit;font-size:13px;padding:4px 11px;border-radius:999px;border:1px solid var(--grid);background:var(--s);color:var(--t);cursor:pointer}
+button.chip[aria-pressed=true]{background:var(--t);color:var(--bg);border-color:var(--t)}button.chip:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--s);border:1px solid var(--grid);border-radius:10px;padding:12px 14px}.kpi b{display:block;font-size:26px;font-family:Georgia,serif;line-height:1.2}.kpi span{color:var(--t2);font-size:12.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s);border:1px solid var(--grid);border-radius:12px;padding:16px 18px 12px;min-width:0}.card.w{grid-column:1/-1}
+.card h3{font-size:16px;margin:0 0 2px}.card p{margin:0 0 10px;color:var(--t2);font-size:13px}
+svg{width:100%;height:auto;display:block;overflow:visible}svg text{fill:var(--t2);font-size:11px;font-family:inherit}
+.bar{fill:var(--c1)}.bar:hover{opacity:.75}.hl{fill:var(--c2)}
+.empty{color:var(--t2);font-size:13px;padding:30px 0;text-align:center}
+</style>
+<div class="filters" id="filters"><div class="wrap">
+<div class="fg" id="fy"><span>Year</span></div><div class="fg" id="fc"><span>Groom's community</span></div>
+</div></div>
+<section class="blk" id="insights" style="padding-top:10px"><div class="wrap">
+<h2>What the register shows</h2><p class="lede">Every chart responds to the filters above. Charts comparing communities keep all communities visible and highlight your selection.</p>
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+<div class="card"><h3>Marriages recorded per year</h3><p>The first and last years may be partly covered.</p><svg id="c_year" role="img" aria-label="Marriages per year"></svg></div>
+<div class="card"><h3>Groom's community</h3><p>Contracts in the selected years.</p><svg id="c_mil" role="img" aria-label="Contracts by community"></svg></div>
+<div class="card w"><h3>Bride's age at contract</h3><p id="p_age"></p><svg id="c_age" role="img" aria-label="Bride age histogram"></svg></div>
+<div class="card"><h3>Median bride age by community</h3><p>Years, by groom's community.</p><svg id="c_ageby" role="img" aria-label="Median bride age by community"></svg></div>
+<div class="card"><h3>Brides previously married</h3><p>Share of contracts not marked as a first marriage.</p><svg id="c_prev" role="img" aria-label="Previously married share"></svg></div>
+<div class="card w"><h3>Groom–bride age gap</h3><p id="p_gap"></p><svg id="c_gap" role="img" aria-label="Age gap histogram"></svg></div>
+<div class="card"><h3>Dowry amounts, where recorded</h3><p id="p_mahr"></p><svg id="c_mahr" role="img" aria-label="Dowry distribution"></svg></div>
+<div class="card"><h3>Bride's neighborhood or village</h3><p>Top 12, after spelling clean-up.</p><svg id="c_nb" role="img" aria-label="Top neighborhoods"></svg></div>
+<div class="card w"><h3>Marriages across communities</h3><p id="p_mix"></p><svg id="c_mix" role="img" aria-label="Cross-community pairings"></svg></div>
+</div></div></section>
+
+<style>
+.pass,.warn,.fixd{font-weight:600;white-space:nowrap}.pass{color:var(--ok)}.warn{color:var(--warn)}.fixd{color:var(--fix)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--grid);vertical-align:top}th{font-size:12px;color:var(--t2);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto}
+</style>
+<section class="blk" id="quality"><div class="wrap">
+<h2>Data quality audit</h2><p class="lede">Each record was tested against the rules below. Records that fail are flagged for review and stay in the dataset; only the affected value is excluded from the related chart.</p>
+<div class="grid">
+<div class="card w"><h3>Validation checks</h3><p>Run across all rows of the register.</p><div class="tw"><table id="checks"><thead><tr><th>Check</th><th>Result</th><th class="n">Rows</th><th>Handling</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>Field completeness</h3><p>Share of rows with a value, before cleaning.</p><svg id="c_comp" role="img" aria-label="Field completeness"></svg></div>
+<div class="card"><h3>Rows flagged by rule</h3><p>A row can trip more than one rule.</p><svg id="c_flags" role="img" aria-label="Flags by rule"></svg></div>
+</div></div></section>
+
+<style>
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.vc{background:var(--s);border:1px solid var(--grid);border-radius:12px;padding:14px 16px}.vc h3{font-size:15px;margin:0 0 2px}.vc small{color:var(--t2)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.vchip{background:var(--chip);border-radius:6px;padding:2px 8px;font-size:12px}.vchip i{color:var(--t2);font-style:normal;margin-left:4px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+</style>
+<section class="blk" id="vocab"><div class="wrap">
+<h2>Controlled vocabulary</h2><p class="lede">Raw spellings on the left side of each card were merged into one standard term. This is what makes counting and filtering reliable.</p>
+<div class="tabs" id="vtabs"></div><div class="vgrid" id="vgrid"></div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.idbox{font:600 26px ui-monospace,Menlo,Consolas,monospace;margin:6px 0 4px;letter-spacing:.02em}.idbox span{padding:0 2px;border-bottom:3px solid var(--c1)}.idbox span:nth-child(2){border-color:var(--c2)}.idbox span:nth-child(3){border-color:var(--ok)}
+ol.rules,ul.rec{margin:6px 0 0;padding-left:20px}ol.rules li,ul.rec li{margin:6px 0}
+</style>
+<section class="blk" id="method"><div class="wrap">
+<h2>Processing rules and recommendations</h2><p class="lede">The rules used to produce the clean dataset, written so another person could repeat the work.</p>
+<div class="two">
+<div class="card"><h3>Record ID convention</h3><div class="idbox"><span>167</span>_<span>003</span>_<span>01</span></div><p>Register number · page · entry on that page. All <b id="idn"></b> IDs follow this pattern and are unique, so they work as a stable key for publication and cross-referencing.</p>
+<h3 style="margin-top:14px">Cleaning rules</h3><ol class="rules">
+<li>Read the file as semicolon-delimited UTF-8 with a byte-order mark; keep diacritics in place names.</li>
+<li>Convert decimal commas to points in amount columns, then check that prompt + deferred = total.</li>
+<li>Map community, currency and marriage-type spellings to the controlled vocabularies, matching case-insensitively.</li>
+<li>Normalize neighborhood names by case, diacritics, apostrophes and the suffix "mahallesi", keeping the most frequent form.</li>
+<li>Replace spreadsheet errors and stray characters with an empty value and flag the row.</li>
+<li>Exclude impossible values (ages outside 5–60, gaps outside −60…+40, contract years outside 1904–1910) from analysis only, keeping the original in the source file.</li>
+</ol></div>
+<div class="card"><h3>Recommendations for the source data</h3><ul class="rec">
+<li><b>Use pick-lists</b> for community, currency and marriage type at entry time, so variants can't creep in.</li>
+<li><b>Store numbers as numbers</b> with one decimal separator, and keep currency in its own validated column.</li>
+<li><b>Flag calculated values.</b> Gregorian birth years are the Rumi year plus 584, and lira amounts use 1 lira = 100 kurush, which the dataset notes was not the market rate. A column marking recorded versus calculated values would make this clear to every user.</li>
+<li><b>Add a confidence or "estimated" field</b> for ages and birth years, since many look rounded.</li>
+<li><b>Fix the page reference.</b> The page in the ID differs from the PDF page column in about 9% of rows, so one of them needs a documented meaning.</li>
+<li><b>Add an authority list for places</b> with alternate spellings, so 719 raw neighborhood strings resolve to one gazetteer entry each.</li>
+</ul></div></div></div></section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;font-size:13px}
+.tools input[type=search]{font:inherit;padding:7px 11px;border:1px solid var(--grid);border-radius:8px;background:var(--s);color:var(--t);min-width:300px}
+.tools label{display:flex;gap:6px;align-items:center;color:var(--t2)}
+.tools button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--grid);background:var(--s);color:var(--t);cursor:pointer}.tools button:disabled{opacity:.4;cursor:default}
+.flag{display:inline-block;background:var(--chip);border:1px solid var(--grid);border-radius:4px;padding:0 5px;margin-right:3px;font:600 11px ui-monospace,monospace;color:var(--warn)}
+td.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+footer{padding:40px 0 64px;color:var(--t2);font-size:13px}footer p{max-width:80ch}
+</style>
+<section class="blk" id="records"><div class="wrap">
+<h2>Record browser</h2><p class="lede">Search the cleaned records. The year and community filters at the top apply here too.</p>
+<div class="tools"><input type="search" id="q" placeholder="Search ID, neighborhood, community…" aria-label="Search records"><label><input type="checkbox" id="fo"> Flagged for review only</label><span id="cnt" style="color:var(--t2)"></span><span style="margin-left:auto"></span><button id="prev">Prev</button><button id="next">Next</button><button id="copy">Copy CSV</button></div>
+<div class="card tw" style="padding:6px 10px"><table id="tbl"><thead><tr><th>ID</th><th class="n">Year</th><th>Groom</th><th>Bride</th><th class="n">Bride age</th><th class="n">Gap</th><th class="n">Mahr (lira)</th><th>Type</th><th>Bride's neighborhood</th><th>Flags</th></tr></thead><tbody></tbody></table></div>
+<div id="flagkey" style="margin-top:10px;font-size:12.5px;color:var(--t2)"></div>
+</div></section>
+<footer><div class="wrap"><p><b>Notes.</b> Community names are standardized (for example Rum → Greek Orthodox, Rum Catholic → Greek Catholic, Musevi → Jewish). "Gap" is groom's birth year minus bride's, so negative means the groom is older. Dowry (mahr) is the total in lira as recorded, most non-Muslim contracts show 0 or no amount, which the dataset's documentation says can mean a non-monetary arrangement, missing information or transcription difficulty, so zeros are not read as "no dowry". Kurush are converted at 100 to the lira, which the author notes is not the actual market rate (about 124 in Jerusalem). Birth years and ages are the author's estimates from the register and often look rounded. The dataset is a scholarly representation of surviving records, not a census, so percentages describe the records, not all Jerusalem marriages. Excluded or flagged values are listed in the audit above and stay visible in the record browser.</p></div></footer>
+<div class="tip" id="tip" style="position:fixed;pointer-events:none;background:var(--t);color:var(--bg);padding:6px 9px;border-radius:6px;font-size:12px;opacity:0;z-index:30;max-width:240px"></div>
+<script>
+const $=i=>document.getElementById(i),tip=$('tip'),NS='http://www.w3.org/2000/svg',fmt=n=>n.toLocaleString('en-US');
+const show=(e,t)=>{tip.textContent=t;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+12,innerWidth-250)+'px';tip.style.top=(e.clientY+14)+'px'},hide=()=>tip.style.opacity=0;
+function el(p,n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e}
+function nice(m){if(m<=0)return{top:4,n:4};const p=10**Math.floor(Math.log10(m/5));for(const k of[1,2,5,10]){const s=k*p;if(m/s<=5)return{top:Math.ceil(m/s)*s,n:Math.ceil(m/s)}}}
+function vbars(id,data,o={}){const s=$(id);s.innerHTML='';if(!data.length||data.every(d=>!d.v)){s.setAttribute('viewBox','0 0 520 60');el(s,'text',{x:260,y:34,'text-anchor':'middle'},'No records for this selection');return}
+ const W=s.parentElement.classList.contains('w')?1040:520,H=o.h||210,m={l:38,r:8,t:10,b:o.xt?40:26};s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const nz=nice(Math.max(...data.map(d=>d.v))),top=nz.top,iw=W-m.l-m.r,ih=H-m.t-m.b,bw=iw/data.length,g=Math.min(2,bw*.12);
+ for(let i=0;i<=nz.n;i++){const y=m.t+ih-ih*i/nz.n;el(s,'line',{x1:m.l,x2:W-m.r,y1:y,y2:y,stroke:'var(--grid)'});el(s,'text',{x:m.l-6,y:y+4,'text-anchor':'end'},fmt(+(top*i/nz.n).toFixed(1)))}
+ data.forEach((d,i)=>{const h=ih*d.v/top,x=m.l+i*bw+g,w=Math.max(bw-2*g,1);
+  const r=el(s,'rect',{x,y:m.t+ih-h,width:w,height:Math.max(h,0),rx:Math.min(4,w/3),class:'bar'+(d.hl?' hl':'')});
+  r.addEventListener('mousemove',e=>show(e,d.tip));r.addEventListener('mouseleave',hide);
+  if(d.lab)el(s,'text',{x:x+w/2,y:m.t+ih+15,'text-anchor':'middle'},d.lab)});
+ if(o.xt)el(s,'text',{x:W/2,y:H-4,'text-anchor':'middle'},o.xt)}
+function hbars(id,data,o={}){const s=$(id);s.innerHTML='';if(!data.length){s.setAttribute('viewBox','0 0 520 60');el(s,'text',{x:260,y:34,'text-anchor':'middle'},'No records for this selection');return}
+ const W=s.parentElement.classList.contains('w')?1040:520,rh=26,m={l:o.l||110,r:64,t:4,b:4},H=m.t+m.b+rh*data.length;s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const max=o.max||Math.max(...data.map(d=>d.v),1);
+ data.forEach((d,i)=>{const y=m.t+i*rh,w=(W-m.l-m.r)*d.v/max;
+  el(s,'text',{x:m.l-8,y:y+16,'text-anchor':'end'},d.name);
+  const r=el(s,'rect',{x:m.l,y:y+4,width:Math.max(w,1),height:rh-10,rx:4,class:'bar'+(d.hl?' hl':'')});
+  r.addEventListener('mousemove',e=>show(e,d.tip));r.addEventListener('mouseleave',hide);
+  el(s,'text',{x:m.l+w+6,y:y+16},d.lab)})}
+const med=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const pc=(a,b)=>b?(100*a/b).toFixed(1)+'%':'–';
+const TOP=['Muslim','Greek Orthodox','Latin','Jewish'],OTHER=['Armenian','Protestant','Other / unclear'];
+const grp=c=>TOP.includes(c)?c:(c?'Other communities':null);
+let R=[],DQ,st={y:'All',c:'All'};
+const I={};
+Promise.all([fetch('records.json').then(r=>r.json()),fetch('dq.json').then(r=>r.json())]).then(([rj,dq])=>{
+ rj.cols.forEach((c,i)=>I[c]=i);R=rj.rows;DQ=dq;init()}).catch(e=>{document.body.insertAdjacentHTML('afterbegin','<p style="padding:20px">Could not load the data files.</p>')});
+function chipRow(id,vals,key){const box=$(id);vals.forEach(v=>{const b=document.createElement('button');b.className='chip';b.textContent=v;b.setAttribute('aria-pressed',String(v===st[key]));b.onclick=()=>{st[key]=v;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.textContent===v)));page=0;render()};box.appendChild(b)})}
+function inYear(r){return st.y==='All'||r[I.yr]===+st.y}
+function inComm(r){return st.c==='All'||grp(r[I.gm])===st.c}
+function init(){
+ const n=DQ.n;
+ $('pipe').innerHTML=[[fmt(n),'raw rows in the source file'],[fmt(DQ.decimal_comma),'decimal-comma amounts repaired'],[DQ.communities.reduce((a,c)=>a+c.variants.length,0)+' → '+DQ.communities.length,'community spellings → standard terms'],[fmt(DQ.any_flag),'rows flagged for review'],[fmt(n-DQ.any_flag),'rows passing every check']].map(([b,s])=>`<div class="step"><b>${b}</b><span>${s}</span></div>`).join('');
+ chipRow('fy',['All',1905,1906,1907,1908,1909,1910].map(String),'y');chipRow('fc',['All',...TOP,'Other communities'],'c');
+ $('idn').textContent=fmt(DQ.ids_unique);$('sk1').textContent=[DQ.communities,DQ.currency,DQ.type].reduce((a,l)=>a+l.reduce((b,c)=>b+c.variants.length,0),0);
+ // checks
+ const fl=Object.fromEntries(DQ.flags.map(f=>[f[0],f[2]]));
+ const rows=[
+ ['Record IDs are unique',['pass',DQ.ids_unique===DQ.n?'Pass':'Review'],DQ.n,'Used as the primary key.'],
+ ['Record IDs follow the register_page_entry pattern',['pass',DQ.id_pattern_ok===DQ.n?'Pass':'Review'],DQ.n,'No action needed.'],
+ ['Gregorian birth year = Rumi year + 584 for every row',['pass','Pass'],DQ.n,'Matches the dataset documentation; an approximation, so ages can be off by a year.'],
+ ['Age gap = groom − bride birth year',['pass',fl.W===0?'Pass':'Review'],fl.W,'All stated gaps recompute correctly.'],
+ ['Bride age = contract year − bride birth year',['warn','Review'],fl.P,'Kept; flagged P.'],
+ ['Total lira = prompt + deferred',['warn','Review'],fl.M,'Kept as recorded; flagged M.'],
+ ['Contract year within 1904–1910',['warn','Review'],fl.Y,'Left out of year charts; flagged Y.'],
+ ['Bride age between 5 and 60',['warn','Review'],fl.A,'Left out of age charts; flagged A.'],
+ ['Age gap within −60…+40 years',['warn','Review'],fl.G,'Left out of gap chart; flagged G.'],
+ ['Birth years plausible (1800–1900 groom, 1800–1910 bride)',['warn','Review'],fl.B,'Flagged B; ages checked separately.'],
+ ['Amounts use a decimal comma',['fixd','Repaired'],DQ.decimal_comma,'Converted to decimal points so totals parse as numbers.'],
+ ['Spreadsheet errors or stray characters',['fixd','Repaired'],2,'"#VALUE!" and a stray "o" set to empty.']];
+ const ic={pass:'✓ ',warn:'! ',fixd:'↻ '};
+ const tb=document.querySelector('#checks tbody');rows.forEach(([a,[k,l],c,h])=>{const tr=tb.insertRow();tr.insertCell().textContent=a;const t=tr.insertCell();t.className=k;t.textContent=ic[k]+l;const n=tr.insertCell();n.className='n';n.textContent=fmt(c);tr.insertCell().textContent=h});
+ hbars('c_comp',DQ.completeness.map(([f,v])=>({name:f.replace(' (if indicated)','').replace('neighborhood or village','neighb.').replace('millet','community').replace('_if indicated',''),v,lab:v+'%',tip:`${f}: ${v}% filled`})),{l:200,max:100});
+ hbars('c_flags',DQ.flags.map(([c,l,n])=>({name:c+' · '+l.split(' ').slice(0,3).join(' '),v:n,lab:fmt(n),tip:`${c}: ${l} (${n})`})),{l:200});
+ $('flagkey').innerHTML=DQ.flags.map(f=>`<span class="flag">${f[0]}</span>${f[1]}`).join(' &nbsp; ');
+ // vocab
+ const vt={Community:DQ.communities,Currency:DQ.currency,'Marriage type':DQ.type};const tabs=$('vtabs');
+ const draw=k=>{tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===k)));const g=$('vgrid');g.innerHTML='';vt[k].forEach(m=>{const d=document.createElement('div');d.className='vc';const h=document.createElement('h3');h.textContent=m.canon;const s=document.createElement('small');s.textContent=`${fmt(m.n)} uses · ${m.variants.length} raw spelling${m.variants.length>1?'s':''}`;const c=document.createElement('div');c.className='chips';m.variants.forEach(([v,n])=>{const x=document.createElement('span');x.className='vchip';x.textContent=v;const i=document.createElement('i');i.textContent=n;x.appendChild(i);c.appendChild(x)});d.append(h,s,c);g.appendChild(d)})};
+ Object.keys(vt).forEach(k=>{const b=document.createElement('button');b.className='chip';b.textContent=k;b.onclick=()=>draw(k);tabs.appendChild(b)});draw('Community');
+ $('q').oninput=()=>{page=0;table()};$('fo').onchange=()=>{page=0;table()};
+ $('prev').onclick=()=>{page--;table()};$('next').onclick=()=>{page++;table()};
+ $('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(csv());b.textContent='Copied';}catch(e){b.textContent='Copy blocked'}setTimeout(()=>b.textContent='Copy CSV',1600)};
+ render()}
+function render(){
+ const A=R.filter(inYear),F=A.filter(inComm);
+ // KPIs
+ const ages=F.map(r=>r[I.age]).filter(v=>v!=null),gaps=F.map(r=>r[I.gap]).filter(v=>v!=null),mh=F.map(r=>r[I.mahr]).filter(v=>v>0);
+ const k=[[fmt(F.length),'records in view'],[ages.length?med(ages)+' yrs':'–','median bride age'],[gaps.length?pc(gaps.filter(g=>g<0).length,gaps.length):'–','grooms older than brides'],[mh.length?med(mh)+' lira':'–','median dowry, where recorded'],[fmt(F.filter(r=>r[I.flags]).length),'flagged for review']];
+ $('kpis').innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+ // year
+ const yrs=[1905,1906,1907,1908,1909,1910],yb=R.filter(inComm);
+ vbars('c_year',yrs.map(y=>{const v=yb.filter(r=>r[I.yr]===y).length;return{v,lab:String(y),hl:st.y===String(y),tip:`${y}: ${fmt(v)} contracts`}}));
+ // community
+ const cm={};A.forEach(r=>{const g=grp(r[I.gm]);if(g)cm[g]=(cm[g]||0)+1});const ord=[...TOP,'Other communities'].filter(c=>cm[c]);const tA=A.length;
+ hbars('c_mil',ord.map(c=>({name:c,v:cm[c],lab:pc(cm[c],tA),hl:st.c===c,tip:`${c}: ${fmt(cm[c])} contracts`})),{l:130});
+ // age hist
+ const ah=Array.from({length:33},(_,i)=>8+i).map(a=>({a,v:ages.filter(x=>x===a).length}));const am=med(ages);
+ $('p_age').textContent=ages.length?`n = ${fmt(ages.length)} brides aged 5–60 in view. Median ${am}; ${pc(ages.filter(x=>x<15).length,ages.length)} were under 15. Orange marks the median.`:'';
+ vbars('c_age',ah.map(d=>({v:d.v,lab:d.a%2==0?d.a:'',hl:d.a===am,tip:`Age ${d.a}: ${d.v} brides`})),{h:230,xt:'age at contract (years)'});
+ // by community (year filter only)
+ const byc=(f)=>[...TOP,'Other communities'].map(c=>({c,rows:A.filter(r=>grp(r[I.gm])===c)})).filter(x=>x.rows.length);
+ hbars('c_ageby',byc().map(({c,rows})=>{const v=med(rows.map(r=>r[I.age]).filter(x=>x!=null));return{name:c,v:v||0,lab:v==null?'–':v+' yrs',hl:st.c===c,tip:`${c}: median ${v}`}}),{l:130,max:24});
+ hbars('c_prev',byc().map(({c,rows})=>{const t=rows.filter(r=>r[I.type]);const p=t.filter(r=>r[I.type]!=='First marriage (bikr)').length;const v=t.length?100*p/t.length:0;return{name:c,v,lab:v.toFixed(1)+'%',hl:st.c===c,tip:`${c}: ${p} of ${t.length} contracts`}}),{l:130,max:Math.max(16,...byc().map(({rows})=>{const t=rows.filter(r=>r[I.type]);return t.length?100*t.filter(r=>r[I.type]!=='First marriage (bikr)').length/t.length:0}))});
+ // gap
+ const gh=Array.from({length:46},(_,i)=>-30+i).map(a=>({a,v:gaps.filter(x=>x===a).length}));const gm=med(gaps);
+ $('p_gap').textContent=gaps.length?`Groom's birth year minus bride's. Left of zero = groom older. Median ${gm} (${Math.abs(gm)} years); ${pc(gaps.filter(g=>g<0).length,gaps.length)} of grooms were older.`:'';
+ vbars('c_gap',gh.map(d=>({v:d.v,lab:d.a%5==0?d.a:'',hl:d.a===gm,tip:`Gap ${d.a}: ${d.v} couples`})),{h:230,xt:'years (groom birth year − bride birth year)'});
+ // mahr
+ const bins=[[0,10,'<10'],[10,20,'10–19'],[20,30,'20–29'],[30,40,'30–39'],[40,50,'40–49'],[50,75,'50–74'],[75,100,'75–99'],[100,1e9,'100+']];
+ $('p_mahr').textContent=mh.length?`${fmt(mh.length)} contracts with an amount over 0 in view; median ${med(mh)} lira.`:'No amounts recorded in this selection.';
+ vbars('c_mahr',bins.map(([a,b,l])=>{const v=mh.filter(x=>x>=a&&x<b).length;return{v,lab:l,tip:`${l} lira: ${v} contracts`}}));
+ // neighborhoods
+ const nb={};F.forEach(r=>{const n=r[I.nbF];if(n)nb[n]=(nb[n]||0)+1});
+ hbars('c_nb',Object.entries(nb).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,v])=>({name:k,v,lab:fmt(v),tip:`${k}: ${v} brides`})),{l:120});
+ // mix
+ const kn=A.filter(r=>r[I.gm]&&r[I.bm]);const mx=kn.filter(r=>r[I.gm]!==r[I.bm]);const pr={};mx.forEach(r=>{const k=`${r[I.gm]} groom + ${r[I.bm]} bride`;pr[k]=(pr[k]||0)+1});
+ $('p_mix').textContent=kn.length?`${fmt(mx.length)} of ${fmt(kn.length)} contracts (${pc(mx.length,kn.length)}) paired partners of different recorded communities. The six most common pairings are shown.`:'';
+ hbars('c_mix',Object.entries(pr).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>({name:k,v,lab:v,tip:`${k}: ${v}`})),{l:250});
+ table()}
+let page=0;const PS=20;
+function view(){const q=$('q').value.trim().toLowerCase(),fo=$('fo').checked;
+ return R.filter(r=>inYear(r)&&inComm(r)&&(!fo||r[I.flags])&&(!q||[r[I.id],r[I.nbF],r[I.nbM],r[I.gm],r[I.bm],r[I.type]].join(' ').toLowerCase().includes(q)))}
+function table(){const v=view(),pages=Math.max(1,Math.ceil(v.length/PS));page=Math.min(Math.max(page,0),pages-1);
+ $('cnt').textContent=`${fmt(v.length)} records · page ${page+1} of ${pages}`;$('prev').disabled=page===0;$('next').disabled=page>=pages-1;
+ const tb=document.querySelector('#tbl tbody');tb.innerHTML='';
+ v.slice(page*PS,page*PS+PS).forEach(r=>{const tr=tb.insertRow();
+  [[r[I.id],'mono'],[r[I.yr]??'–','n'],[r[I.gm]??'–',''],[r[I.bm]??'–',''],[r[I.age]??'–','n'],[r[I.gap]??'–','n'],[r[I.mahr]!=null?r[I.mahr]:'–','n'],[r[I.type]??'–',''],[r[I.nbF]??'–','']].forEach(([t,c])=>{const td=tr.insertCell();td.textContent=t;if(c)td.className=c});
+  const f=tr.insertCell();[...r[I.flags]].forEach(c=>{const s=document.createElement('span');s.className='flag';s.textContent=c;s.title=(DQ.flags.find(x=>x[0]===c)||[])[1]||c;f.appendChild(s)})})}
+function csv(){const q=s=>`"${String(s??'').replace(/"/g,'""')}"`;const cols=['id','yr','gm','bm','age','gap','mahr','type','nbF','nbM','cur','flags'];
+ return [cols.join(','),...view().map(r=>cols.map(c=>q(r[I[c]])).join(','))].join('\n')}
+</script></body></html>
